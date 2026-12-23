@@ -61,11 +61,11 @@ Apply these to pickaxes with an Enchanting Table or an Anvil:
 
 ## **Configuration**
 
-Every value lives in `config/gouge.toml`, grouped into `[grip]`, `[slide]`, `[stamina]`, `[climbing]`, `[shimmy]`, `[launch]`, `[wall_jump]`, `[enchantments]`, `[effects]` and `[hud]`, each key documented in place. Old configs are migrated automatically on first load. Pickaxe stats, `[block_overrides]` and a `[block_grip]` table let you tune specific items, blocks or tags, and `pickaxe_blacklist` stops chosen items or `#tags` from gripping at all. Every new feature can be switched on or off and tuned.
+Every value lives in `config/gouge.toml`, grouped into `[grip]`, `[slide]`, `[stamina]`, `[climbing]`, `[shimmy]`, `[launch]`, `[wall_jump]`, `[enchantments]`, `[effects]` and `[hud]`, each key documented in place. Old configs are migrated automatically on first load. Pickaxe stats, `[block_overrides]` and a `[block_grip]` table let you tune specific items, blocks or tags, and `pickaxe_blacklist` stops chosen items or `#tags` from gripping at all. Each `[pickaxes]` entry also takes `can_grip`, `can_climb`, `can_shimmy`, `can_launch` and `can_wall_jump`, so a wooden pickaxe can grip but not climb, and `can_grip = true` lets a non-pickaxe grip. Every new feature can be switched on or off and tuned.
 
 **Grip stamina (experimental).** Off by default. Set `enabled = true` under `[stamina]` for a grip stamina pool and wheel.
 
-If you have **Cloth Config** installed (plus **Mod Menu** on Fabric), the main options also get an in-game screen. It is optional, and the mod runs the same without it.
+If you have **Cloth Config** installed (plus **Mod Menu** on Fabric), the main options also get an in-game screen. On Forge this needs Minecraft 1.21.1 or 1.20.1, because Cloth Config has no newer Forge version. It is optional, and the mod runs the same without it.
 
 ---
 
