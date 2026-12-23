@@ -51,10 +51,29 @@ public final class ConfigWriter {
                  Priority: item, then tag, then fallback.
                  hang_time: seconds before slipping (0 - 3600).
                  damage_rate: durability lost per second while hanging or sliding (0 - 1000).
+                 Optional switches for any entry (true or false):
+                 can_grip: false stops it gripping, true lets even a non-pickaxe grip.
+                 can_climb, can_shimmy, can_launch, can_wall_jump: false turns that move off.
+                 Launching starts from a climb. Moves that need two pickaxes need both to allow them.
                  =======================================================""");
         for (var entry : d.pickaxes.entrySet()) {
             c.set(List.of("pickaxes", entry.getKey(), "hang_time"), entry.getValue().hang_time);
             c.set(List.of("pickaxes", entry.getKey(), "damage_rate"), entry.getValue().damage_rate);
+            if (entry.getValue().can_grip != null) {
+                c.set(List.of("pickaxes", entry.getKey(), "can_grip"), entry.getValue().can_grip);
+            }
+            if (!entry.getValue().can_climb) {
+                c.set(List.of("pickaxes", entry.getKey(), "can_climb"), false);
+            }
+            if (!entry.getValue().can_shimmy) {
+                c.set(List.of("pickaxes", entry.getKey(), "can_shimmy"), false);
+            }
+            if (!entry.getValue().can_launch) {
+                c.set(List.of("pickaxes", entry.getKey(), "can_launch"), false);
+            }
+            if (!entry.getValue().can_wall_jump) {
+                c.set(List.of("pickaxes", entry.getKey(), "can_wall_jump"), false);
+            }
         }
 
         if (!d.pickaxe_blacklist.isEmpty()) {

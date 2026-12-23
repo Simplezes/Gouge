@@ -57,8 +57,7 @@ public final class GougePhysics {
     }
 
     public static int gripMode(ServerPlayer player) {
-        boolean climb = GougeConfig.INSTANCE.climbing.enabled
-                && (!GougeConfig.INSTANCE.climbing.requires_dual || isDualGripActive(player));
+        boolean climb = canClimb(player, player.getUseItem());
         if (climb && isJumpHeld(player)) {
             return 1;
         }
@@ -77,8 +76,7 @@ public final class GougePhysics {
         if (saved == null || d == null || saved.grabTick() != d[5] || !isJumpHeld(player)) {
             return;
         }
-        boolean climbAllowed = GougeConfig.INSTANCE.climbing.enabled
-                && (!GougeConfig.INSTANCE.climbing.requires_dual || isDualGripActive(player));
+        boolean climbAllowed = canClimb(player, player.getUseItem());
         if (!climbAllowed) {
             return;
         }
@@ -338,8 +336,7 @@ public final class GougePhysics {
         ServerLevel world = player.serverLevel();
         BlockHitResult hit = raycast(world, player);
         ClimbPin savedPin = climbPins.get(player.getUUID());
-        boolean climbAllowed = GougeConfig.INSTANCE.climbing.enabled
-                && (!GougeConfig.INSTANCE.climbing.requires_dual || isDualGripActive(player));
+        boolean climbAllowed = canClimb(player, player.getUseItem());
         boolean shimmy = traverseAllowed(player) && strafeIntent(player) != 0 && !(climbAllowed && isJumpHeld(player));
         if (savedPin != null && savedPin.grabTick() == d[5] && ((climbAllowed && (hit == null || isJumpHeld(player))) || shimmy)) {
             BlockHitResult pinned = pinnedHit(world, climbFocus(world, savedPin.pos(), player.getY()), savedPin.face());
@@ -389,7 +386,7 @@ public final class GougePhysics {
         }
         if (!wasSneaking && sneakingNow) {
             int doubleTapTicks = (int) (GougeConfig.INSTANCE.wall_jump.time_window * 20);
-            if (d[2] != -1 && now - d[2] <= doubleTapTicks) {
+            if (d[2] != -1 && now - d[2] <= doubleTapTicks && getStats(useItem).can_wall_jump) {
                 d[2] = -1;
                 return wallKick(player, world, hit, d);
             }
@@ -441,8 +438,7 @@ public final class GougePhysics {
                 }
                 cling(world, player, d, now);
 
-                boolean canClimb = GougeConfig.INSTANCE.climbing.enabled
-                        && (!GougeConfig.INSTANCE.climbing.requires_dual || isDualGripActive(player));
+                boolean canClimb = canClimb(player, player.getUseItem());
 
                 if (isHoldingSpace && canClimb) {
                     ClimbResult climbResult = handleClimb(player, world, hit, pos, state, now);
