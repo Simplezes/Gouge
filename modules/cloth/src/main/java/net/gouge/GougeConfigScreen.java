@@ -8,7 +8,6 @@ import me.shedaniel.clothconfig2.api.Requirement;
 import me.shedaniel.clothconfig2.gui.entries.BooleanListEntry;
 import me.shedaniel.clothconfig2.impl.builders.ColorFieldBuilder;
 import net.gouge.config.ConfigData;
-import net.gouge.config.ConfigData.PickaxeStats;
 import net.gouge.config.ConfigDocs;
 import net.gouge.config.ConfigRanges;
 import net.gouge.config.GougeConfig;
@@ -272,29 +271,8 @@ public final class GougeConfigScreen {
         category.addEntry(entries.startTextDescription(Component.literal("Pickaxes and blocks").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)).build());
         intro(category, Component.literal("Per-item and per-block settings. Each button opens a list where you can add and remove "
                 + "entries; they are saved as soon as you press Done there."));
-        var pickaxes = new RowsScreen.Spec("Pickaxes",
-                "How long each pickaxe lets you hang (0-3600 s) and how fast it wears (0-1000 durability/s). Priority: item, then #tag, then fallback.",
-                new String[]{"Item, #tag or fallback", "Hang time (s)", "Wear / s"}, false,
-                new String[]{"minecraft:iron_pickaxe", "3.0", "2"}, false);
-        opener(category, "Pickaxes", "Pickaxes: hang time and wear...", pickaxes, () -> {
-            List<String[]> rows = new ArrayList<>();
-            current.pickaxes.forEach((id, st) -> rows.add(new String[]{id, fmt(st.hang_time), String.valueOf(st.damage_rate)}));
-            return rows;
-        }, rows -> {
-            Map<String, PickaxeStats> map = new LinkedHashMap<>();
-            rows.stream().filter(r -> validId(r[0])).forEach(r -> map.put(r[0],
-                    new PickaxeStats(parse(r[1], 3.0, 0, 3600), (int) parse(r[2], 2, 0, 1000))));
-            current.pickaxes = map;
-        });
-        var blacklist = new RowsScreen.Spec("Pickaxe blacklist",
-                "Items or #tags that can never grip, even if they are pickaxes or listed under Pickaxes.",
-                new String[]{"Item or #tag"}, false, new String[]{"minecraft:"}, false);
-        opener(category, "Pickaxe blacklist", "Pickaxe blacklist...", blacklist, () -> {
-            List<String[]> rows = new ArrayList<>();
-            current.pickaxe_blacklist.forEach(id -> rows.add(new String[]{id}));
-            return rows;
-        }, rows -> current.pickaxe_blacklist = rows.stream().map(r -> r[0]).filter(id -> validId(id) && !id.equals("fallback"))
-                .distinct().collect(java.util.stream.Collectors.toCollection(ArrayList::new)));
+        category.addEntry(new ButtonEntry(Component.literal("Pickaxes"), Component.literal("Pickaxes and blacklist..."),
+                () -> Minecraft.getInstance().setScreenAndShow(new PickaxesScreen(built[0], current))));
         var blocks = new RowsScreen.Spec("Blocks: hard or soft, and grip strength",
                 "Hard blocks hold you, soft blocks make you slide. Grip is a hang time multiplier (0-10): 1 is normal, 0.5 slips twice as fast, "
                         + "2 holds twice as long. Tags (#...) only support grip. Entries left on Default and 1 have no effect and are not saved.",

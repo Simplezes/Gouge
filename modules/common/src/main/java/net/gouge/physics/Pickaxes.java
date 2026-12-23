@@ -23,6 +23,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 public final class Pickaxes {
 
@@ -33,7 +34,15 @@ public final class Pickaxes {
     static volatile List<Map.Entry<TagKey<Item>, ConfigData.PickaxeStats>> tagStatsCache;
 
     public static boolean isPickaxe(ItemStack stack) {
-        return !blacklisted(stack) && (stack.is(ItemTags.PICKAXES) || GougePlatform.get().isPickaxeTool(stack));
+        if (blacklisted(stack)) {
+            return false;
+        }
+        boolean pickaxe = stack.is(ItemTags.PICKAXES) || GougePlatform.get().isPickaxeTool(stack);
+        ConfigData.PickaxeStats listed = listedStats(stack);
+        if (listed != null) {
+            return listed.can_grip != null ? listed.can_grip : pickaxe;
+        }
+        return pickaxe && !Boolean.FALSE.equals(getStats(stack).can_grip);
     }
 
     static boolean blacklisted(ItemStack stack) {
@@ -63,6 +72,29 @@ public final class Pickaxes {
 
     public static boolean isDualGripActive(Player player) {
         return GougeConfig.INSTANCE.grip.dual_enabled && hasDualPickaxes(player);
+    }
+
+    private static boolean allows(Player player, ItemStack used, boolean dual, Predicate<ConfigData.PickaxeStats> move) {
+        if (!dual) {
+            return move.test(getStats(used));
+        }
+        return isDualGripActive(player) && move.test(getStats(player.getMainHandItem()))
+                && move.test(getStats(player.getOffhandItem()));
+    }
+
+    static boolean canClimb(Player player, ItemStack used) {
+        ConfigData.Climbing c = GougeConfig.INSTANCE.climbing;
+        return c.enabled && allows(player, used, c.requires_dual, s -> s.can_climb);
+    }
+
+    static boolean canShimmy(Player player, ItemStack used) {
+        ConfigData.Shimmy c = GougeConfig.INSTANCE.shimmy;
+        return c.enabled && allows(player, used, c.requires_dual, s -> s.can_shimmy);
+    }
+
+    static boolean canLaunch(Player player, ItemStack used) {
+        return GougeConfig.INSTANCE.launch.enabled
+                && allows(player, used, GougeConfig.INSTANCE.climbing.requires_dual, s -> s.can_launch);
     }
 
     public static int springLevel(ItemStack stack) {
@@ -112,7 +144,7 @@ public final class Pickaxes {
         return built;
     }
 
-    static ConfigData.PickaxeStats getStats(ItemStack stack) {
+    static ConfigData.PickaxeStats listedStats(ItemStack stack) {
         Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         ConfigData.PickaxeStats direct = GougeConfig.INSTANCE.pickaxes.get(id.toString());
         if (direct != null) {
@@ -122,6 +154,14 @@ public final class Pickaxes {
             if (stack.is(entry.getKey())) {
                 return entry.getValue();
             }
+        }
+        return null;
+    }
+
+    static ConfigData.PickaxeStats getStats(ItemStack stack) {
+        ConfigData.PickaxeStats listed = listedStats(stack);
+        if (listed != null) {
+            return listed;
         }
         ConfigData.PickaxeStats fallback = GougeConfig.INSTANCE.pickaxes.get("fallback");
         return fallback != null ? fallback : FALLBACK_STATS;

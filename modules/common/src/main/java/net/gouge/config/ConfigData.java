@@ -142,6 +142,11 @@ public class ConfigData {
 
         public double hang_time;
         public int damage_rate;
+        public Boolean can_grip;
+        public boolean can_climb = true;
+        public boolean can_shimmy = true;
+        public boolean can_launch = true;
+        public boolean can_wall_jump = true;
 
         public PickaxeStats() {
         }

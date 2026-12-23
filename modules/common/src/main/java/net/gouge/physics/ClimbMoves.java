@@ -156,8 +156,7 @@ public final class ClimbMoves {
     }
 
     static boolean traverseAllowed(ServerPlayer player) {
-        ConfigData.Shimmy t = GougeConfig.INSTANCE.shimmy;
-        return t.enabled && (!t.requires_dual || isDualGripActive(player));
+        return canShimmy(player, player.getUseItem());
     }
 
     static Vec3 traverseStep(ServerPlayer player, ServerLevel world, int[] d, BlockHitResult hit,
@@ -202,7 +201,7 @@ public final class ClimbMoves {
     static ClimbResult tryLaunch(ServerPlayer player, ServerLevel world, Direction dir, BlockPos pin, int now) {
         ConfigData.Launch l = GougeConfig.INSTANCE.launch;
         UUID id = player.getUUID();
-        BlockPos cap = l.enabled ? launchCap(world, pin, player.getY(), GougeConfig.INSTANCE.climbing.speed, springCapBonus(player.getUseItem())) : null;
+        BlockPos cap = canLaunch(player, player.getUseItem()) ? launchCap(world, pin, player.getY(), GougeConfig.INSTANCE.climbing.speed, springCapBonus(player.getUseItem())) : null;
         if (cap == null) {
             launchCharge.remove(id);
             return ClimbResult.BLOCKED;
