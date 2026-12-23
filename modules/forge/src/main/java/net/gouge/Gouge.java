@@ -11,7 +11,9 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 @Mod(Gouge.MOD_ID)
 public class Gouge {
@@ -21,6 +23,9 @@ public class Gouge {
         GougePlatform.set(new ForgePlatform());
         GougeConfig.load();
         MinecraftForge.EVENT_BUS.register(this);
+        if (FMLEnvironment.dist.isClient() && ModList.get().isLoaded("cloth_config")) {
+            net.gouge.extern.cloth.ClothConfigBridge.register();
+        }
     }
 
     @SubscribeEvent
