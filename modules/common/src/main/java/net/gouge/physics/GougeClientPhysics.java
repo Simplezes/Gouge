@@ -170,10 +170,8 @@ public final class GougeClientPhysics {
         }
 
         BlockHitResult hit = WallRaycast.raycast(local.level(), local);
-        boolean climbOk = GougeConfig.INSTANCE.climbing.enabled
-                && (!GougeConfig.INSTANCE.climbing.requires_dual || Pickaxes.isDualGripActive(local));
-        boolean shimmy = GougeConfig.INSTANCE.shimmy.enabled
-                && (!GougeConfig.INSTANCE.shimmy.requires_dual || Pickaxes.isDualGripActive(local))
+        boolean climbOk = Pickaxes.canClimb(local, stack);
+        boolean shimmy = Pickaxes.canShimmy(local, stack)
                 && mc.options.keyLeft.isDown() != mc.options.keyRight.isDown()
                 && !(climbOk && mc.options.keyJump.isDown());
         if (predicting && pin != null && pinDir != null && ((mc.options.keyJump.isDown() && climbOk) || shimmy)) {
@@ -227,8 +225,7 @@ public final class GougeClientPhysics {
                 double ledgeTopY = WallGeometry.ledgeTopY(local.level(), hit.getBlockPos(), state);
 
                 boolean isHoldingSpace = mc.options.keyJump.isDown();
-                boolean canClimb = GougeConfig.INSTANCE.climbing.enabled
-                        && (!GougeConfig.INSTANCE.climbing.requires_dual || Pickaxes.isDualGripActive(local));
+                boolean canClimb = Pickaxes.canClimb(local, stack);
 
                 if (pin == null && dir.getAxis().isHorizontal()) {
                     pin = hit.getBlockPos();
@@ -338,7 +335,7 @@ public final class GougeClientPhysics {
 
     private static void tryLaunch(LocalPlayer local, Direction face, ItemStack stack) {
         ConfigData.Launch l = GougeConfig.INSTANCE.launch;
-        BlockPos cap = l.enabled
+        BlockPos cap = Pickaxes.canLaunch(local, stack)
                 ? WallGeometry.launchCap(local.level(), pin, local.getY(), GougeConfig.INSTANCE.climbing.speed, Pickaxes.springCapBonus(stack)) : null;
         if (cap == null) {
             launchCharge = 0;

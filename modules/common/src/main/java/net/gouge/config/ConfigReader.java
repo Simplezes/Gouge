@@ -91,9 +91,13 @@ public final class ConfigReader {
             Map<String, PickaxeStats> parsed = new LinkedHashMap<>();
             for (var entry : pickaxes.entrySet()) {
                 if (entry.getValue() instanceof CommentedConfig pc) {
-                    parsed.put(entry.getKey(), new PickaxeStats(
-                            num(pc, "hang_time", 3.0),
-                            inum(pc, "damage_rate", 2)));
+                    PickaxeStats stats = new PickaxeStats(num(pc, "hang_time", 3.0), inum(pc, "damage_rate", 2));
+                    stats.can_grip = pc.get("can_grip") instanceof Boolean b ? b : null;
+                    stats.can_climb = bool(pc, "can_climb", true);
+                    stats.can_shimmy = bool(pc, "can_shimmy", true);
+                    stats.can_launch = bool(pc, "can_launch", true);
+                    stats.can_wall_jump = bool(pc, "can_wall_jump", true);
+                    parsed.put(entry.getKey(), stats);
                 }
             }
             if (!parsed.isEmpty()) {
