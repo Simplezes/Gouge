@@ -13,6 +13,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 sourceSets.main.output.resourcesDir = sourceSets.main.output.classesDirs.singleFile
 
 sourceSets.main.java.srcDir file("../common/src/main/java")
+sourceSets.main.java.srcDir file("../cloth/src/main/java")
 sourceSets.main.resources.srcDir file("../common/src/main/resources")
 
 repositories {
@@ -47,6 +48,10 @@ reobf {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    compileOnly fg.deobf("maven.modrinth:cloth-config:11.1.136+forge")
+    if (project.hasProperty("withCloth")) {
+        runtimeOnly fg.deobf("maven.modrinth:cloth-config:11.1.136+forge")
+    }
     compileOnly fg.deobf("maven.modrinth:paragliders:nudKlXXT")
     if (project.hasProperty("withParaglider")) {
         runtimeOnly fg.deobf("maven.modrinth:paragliders:nudKlXXT")

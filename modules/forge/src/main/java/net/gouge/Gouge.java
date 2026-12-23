@@ -19,6 +19,7 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -41,6 +42,9 @@ public class Gouge {
         ENCHANTMENTS.register(modEventBus);
         modEventBus.addListener(this::onCommonSetup);
         MinecraftForge.EVENT_BUS.register(this);
+        if (FMLEnvironment.dist.isClient() && ModList.get().isLoaded("cloth_config")) {
+            net.gouge.extern.cloth.ClothConfigBridge.register();
+        }
         if (ModList.get().isLoaded("parcool")) {
             net.gouge.extern.parcool.ParCoolCompat.register();
         }
